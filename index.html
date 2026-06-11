@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 프리미엄 발표자 랜덤 뽑기 Pro</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Gothic:wght@400;700;800&family=Jua&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js (통계 차트용 CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind CSS CDN & Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: 'var(--brand-50)',
+                            100: 'var(--brand-100)',
+                            400: 'var(--brand-400)',
+                            500: 'var(--brand-500)',
+                            600: 'var(--brand-600)',
+                            900: 'var(--brand-900)',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-in-right': 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-out-right': 'slideOutRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pop-in': 'popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-panel-in': 'slidePanelIn 0.3s ease-out forwards',
+                        'slide-panel-out': 'slidePanelOut 0.3s ease-in forwards',
+                        'shimmer': 'shimmer 1.5s infinite linear',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        slideInRight: { '0%': { opacity: '0', transform: 'translateX(50px)' }, '100%': { opacity: '1', transform: 'translateX(0)' } },
+                        slideOutRight: { '0%': { opacity: '1', transform: 'translateX(0)' }, '100%': { opacity: '0', transform: 'translateX(50px)' } },
+                        popIn: { '0%': { transform: 'scale(0.5)', opacity: '0' }, '70%': { transform: 'scale(1.1)', opacity: '1' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+                        pulseGlow: { '0%, 100%': { boxShadow: '0 0 0 0 var(--brand-glow)' }, '50%': { boxShadow: '0 0 0 15px rgba(0,0,0,0)' } },
+                        slidePanelIn: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'translateX(0)' } },
+                        slidePanelOut: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(100%)' } },
+                        shimmer: { '0%': { backgroundPosition: '-1000px 0' }, '100%': { backgroundPosition: '1000px 0' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            /* 기본 브랜드 색상 (보라색) */
+            --brand-50: #f5f3ff;
+            --brand-100: #ede9fe;
+            --brand-400: #a78bfa;
+            --brand-500: #8b5cf6;
+            --brand-600: #7c3aed;
+            --brand-900: #4c1d95;
+            --brand-glow: rgba(139, 92, 246, 0.4);
+        }
+
+        /* 폰트 설정 클래스 */
+        .font-noto { font-family: 'Noto Sans KR', sans-serif; }
+        .font-nanum { font-family: 'Nanum Gothic', sans-serif; }
+        .font-jua { font-family: 'Jua', sans-serif; }
+
+        /* 배경 패턴 적용 */
+        body {
+            background-color: #f3f4f6;
+            transition: background-color 0.3s ease, background-image 0.3s ease;
+        }
+        
+        body.pattern-dots { background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px; }
+        body.pattern-grid { background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 30px 30px; }
+        body.pattern-none { background-image: none; }
+
+        .dark body { background-color: #111827; }
+        .dark body.pattern-dots { background-image: radial-gradient(#374151 1px, transparent 1px); }
+        .dark body.pattern-grid { background-image: linear-gradient(#1f2937 1px, transparent 1px), linear-gradient(90deg, #1f2937 1px, transparent 1px); }
+        .dark body.pattern-none { background-image: none; }
+
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 텍스트 그라디언트 */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--brand-400), #ec4899, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 드래그 앤 드롭 스타일 */
+        .draggable-card.dragging {
+            opacity: 0.5;
+            background: var(--brand-50);
+            border-color: var(--brand-400);
+            transform: scale(0.98);
+        }
+        .dark .draggable-card.dragging { background: var(--brand-900); }
+        
+        /* 스켈레톤 로딩 */
+        .skeleton {
+            background: #f6f7f8;
+            background-image: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+            background-repeat: no-repeat;
+            background-size: 1000px 100%;
+        }
+        .dark .skeleton {
+            background: #374151;
+            background-image: linear-gradient(to right, #374151 0%, #4b5563 20%, #374151 40%, #374151 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8 text-gray-800 dark:text-gray-100 transition-colors duration-300 font-noto pattern-dots">
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 w-72 pointer-events-none"></div>
+
+    <!-- 메인 앱 컨테이너 -->
+    <main class="w-full max-w-4xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col animate-fade-in relative z-10">
+        
+        <!-- Hero 섹션 (그라디언트 헤더) -->
+        <header class="bg-gradient-to-r from-brand-600 to-blue-600 dark:from-brand-900 dark:to-blue-900 p-6 sm:p-8 relative overflow-hidden text-white flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="relative z-10 text-center sm:text-left">
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-center justify-center sm:justify-start gap-3">
+                    <i class="fa-solid fa-dice-d20 animate-spin-slow" style="animation-duration: 10s;"></i>
+                    운명의 룰렛 Pro
+                </h1>
+                <p class="mt-2 text-brand-100 opacity-90 text-sm sm:text-base">완벽한 수업을 위한 공정한 발표자 선정 시스템</p>
+            </div>
+
+            <!-- 유틸리티 버튼 영역 -->
+            <div class="relative z-10 flex gap-2">
+                <button onclick="UI.openStats()" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-xl transition-all duration-300 active:scale-95 flex items-center gap-2 text-sm font-semibold shadow-sm" title="히스토리 및 통계">
+                    <i class="fa-solid fa-chart-pie"></i> 통계
+                </button>
+                <button onclick="UI.toggleSettings()" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-xl transition-all duration-300 active:scale-95 flex items-center gap-2 text-sm font-semibold shadow-sm" title="설정">
+                    <i class="fa-solid fa-gear"></i> 설정
+                </button>
+            </div>
+        </header>
+
+        <!-- 콘텐츠 영역 -->
+        <div class="p-6 sm:p-8 flex flex-col gap-6">
+            
+            <!-- 입력 폼 & 컨트롤 -->
+            <div class="flex flex-col md:flex-row gap-4">
+                <form id="add-form" class="relative flex-1 group">
+                    <div class="relative flex items-center h-full">
+                        <div class="absolute left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user-plus text-gray-400 group-focus-within:text-brand-500 transition-colors"></i>
+                        </div>
+                        <input type="text" id="name-input" placeholder="참가자 이름을 입력 후 Enter" 
+                            class="w-full pl-11 pr-24 py-3.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm h-full" required autocomplete="off">
+                        <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-lg px-4 py-2 transition-all shadow-md active:scale-95 flex items-center gap-1 text-sm">
+                            <i class="fa-solid fa-plus"></i> 추가
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- 툴바 -->
+                <div class="flex items-center gap-3 bg-gray-50 dark:bg-gray-800 p-2 rounded-xl border border-gray-200 dark:border-gray-700">
+                    <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="당첨된 사람은 다음 뽑기에서 제외됩니다.">
+                        <input type="checkbox" id="exclude-mode-toggle" class="w-4 h-4 text-brand-600 rounded focus:ring-brand-500 accent-brand-500">
+                        <span class="text-sm font-medium whitespace-nowrap"><i class="fa-solid fa-user-minus"></i> 제외 모드</span>
+                    </label>
+                    <div class="w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
+                    <button onclick="App.resetParticipants()" class="text-gray-500 hover:text-red-500 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-all text-sm font-medium whitespace-nowrap" title="참가자 전체 삭제">
+                        <i class="fa-solid fa-trash-can"></i> 전체 비우기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 참가자 목록 (CSS Grid) -->
+            <div class="flex flex-col flex-1 min-h-[250px]">
+                <div class="flex justify-between items-end mb-3 px-1">
+                    <h2 class="text-lg font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-brand-500"></i> 참가자 목록
+                        <span class="text-xs font-normal text-gray-400 ml-2">(드래그하여 순서 변경 가능)</span>
+                    </h2>
+                    <span id="count-badge" class="bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-sm font-bold px-3 py-1 rounded-full border border-brand-200 dark:border-brand-700">
+                        대기 0명
+                    </span>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty-state" class="flex flex-col items-center justify-center py-16 text-gray-400 dark:text-gray-500 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl transition-all hidden">
+                    <i class="fa-solid fa-box-open text-5xl mb-4 opacity-50"></i>
+                    <p class="font-medium">등록된 참가자가 없습니다.</p>
+                </div>
+
+                <!-- Skeleton UI -->
+                <div id="skeleton-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <!-- JS에서 동적 생성 -->
+                </div>
+
+                <!-- Participant Grid -->
+                <div id="participant-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-64 overflow-y-auto pr-2 hidden">
+                    <!-- JS에서 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 뽑기 CTA 버튼 영역 -->
+            <div class="mt-2 pt-6 border-t border-gray-100 dark:border-gray-800">
+                <button id="draw-button" class="group relative w-full bg-gradient-to-r from-brand-600 via-purple-600 to-blue-600 hover:from-brand-500 hover:via-purple-500 hover:to-blue-500 text-white text-xl font-black rounded-2xl py-5 shadow-[0_0_40px_-10px_var(--brand-glow)] transform transition-all duration-300 hover:-translate-y-1 active:translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none animate-pulse-glow overflow-hidden">
+                    <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out"></div>
+                    <span class="relative z-10 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        발표자 랜덤 뽑기 시작!
+                    </span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 설정 패널 (사이드바) -->
+    <div id="settings-backdrop" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40 hidden transition-opacity opacity-0" onclick="UI.toggleSettings()"></div>
+    <aside id="settings-panel" class="fixed top-0 right-0 h-full w-80 bg-white dark:bg-gray-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200 dark:border-gray-800">
+        <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
+            <h2 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-sliders text-brand-500"></i> 환경 설정</h2>
+            <button onclick="UI.toggleSettings()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        
+        <div class="p-6 flex-1 overflow-y-auto flex flex-col gap-6 text-sm">
+            <!-- 테마 모드 -->
+            <div>
+                <label class="block text-gray-600 dark:text-gray-400 font-semibold mb-2">테마 모드</label>
+                <div class="flex gap-2">
+                    <button onclick="App.updateSettings('theme', 'light')" class="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2"><i class="fa-solid fa-sun text-yellow-500"></i> 라이트</button>
+                    <button onclick="App.updateSettings('theme', 'dark')" class="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2"><i class="fa-solid fa-moon text-blue-400"></i> 다크</button>
+                </div>
+            </div>
+
+            <!-- 포인트 컬러 -->
+            <div>
+                <label class="block text-gray-600 dark:text-gray-400 font-semibold mb-2">포인트 컬러</label>
+                <div class="flex gap-2 justify-between">
+                    <button onclick="App.updateColor('purple')" class="w-8 h-8 rounded-full bg-purple-500 ring-2 ring-offset-2 ring-purple-500 focus:outline-none ring-offset-white dark:ring-offset-gray-900 transition-transform hover:scale-110"></button>
+                    <button onclick="App.updateColor('blue')" class="w-8 h-8 rounded-full bg-blue-500 ring-0 ring-offset-2 ring-blue-500 focus:outline-none ring-offset-white dark:ring-offset-gray-900 transition-transform hover:scale-110"></button>
+                    <button onclick="App.updateColor('rose')" class="w-8 h-8 rounded-full bg-rose-500 ring-0 ring-offset-2 ring-rose-500 focus:outline-none ring-offset-white dark:ring-offset-gray-900 transition-transform hover:scale-110"></button>
+                    <button onclick="App.updateColor('emerald')" class="w-8 h-8 rounded-full bg-emerald-500 ring-0 ring-offset-2 ring-emerald-500 focus:outline-none ring-offset-white dark:ring-offset-gray-900 transition-transform hover:scale-110"></button>
+                    <button onclick="App.updateColor('amber')" class="w-8 h-8 rounded-full bg-amber-500 ring-0 ring-offset-2 ring-amber-500 focus:outline-none ring-offset-white dark:ring-offset-gray-900 transition-transform hover:scale-110"></button>
+                </div>
+            </div>
+
+            <!-- 배경 패턴 -->
+            <div>
+                <label class="block text-gray-600 dark:text-gray-400 font-semibold mb-2">배경 패턴</label>
+                <select id="bg-pattern-select" onchange="App.updateSettings('pattern', this.value)" class="w-full p-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="dots">도트 (Dots)</option>
+                    <option value="grid">그리드 (Grid)</option>
+                    <option value="none">단색 (None)</option>
+                </select>
+            </div>
+
+            <!-- 폰트 선택 -->
+            <div>
+                <label class="block text-gray-600 dark:text-gray-400 font-semibold mb-2">글꼴 (Font)</label>
+                <select id="font-select" onchange="App.updateSettings('font', this.value)" class="w-full p-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="font-noto">Noto Sans (기본)</option>
+                    <option value="font-nanum">나눔고딕</option>
+                    <option value="font-jua">주아체 (발랄하게)</option>
+                </select>
+            </div>
+
+            <!-- 애니메이션 속도 -->
+            <div>
+                <label class="block text-gray-600 dark:text-gray-400 font-semibold mb-2 flex justify-between">
+                    <span>롤링 속도</span>
+                    <span id="speed-label" class="text-brand-500 font-bold">1x</span>
+                </label>
+                <input type="range" id="speed-slider" min="0.5" max="2" step="0.5" value="1" oninput="App.updateSettings('speed', this.value)" class="w-full accent-brand-500">
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>느리게</span><span>빠르게</span>
+                </div>
+            </div>
+
+            <!-- 음향 효과 -->
+            <div class="flex items-center justify-between mt-2">
+                <span class="text-gray-600 dark:text-gray-400 font-semibold">효과음 (Sound)</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="sound-toggle" class="sr-only peer" onchange="App.updateSettings('sound', this.checked)">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-brand-500"></div>
+                </label>
+            </div>
+        </div>
+        
+        <div class="p-6 border-t border-gray-100 dark:border-gray-800">
+            <button onclick="App.factoryReset()" class="w-full py-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm font-semibold border border-red-200 dark:border-red-800/30">
+                <i class="fa-solid fa-triangle-exclamation"></i> 모든 설정 및 데이터 초기화
+            </button>
+        </div>
+    </aside>
+
+    <!-- 통계 및 히스토리 모달 -->
+    <div id="stats-modal" class="fixed inset-0 bg-gray-900/80 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col transform scale-95 transition-transform duration-300" id="stats-modal-content">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
+                <h2 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-chart-line text-brand-500"></i> 통계 및 대시보드</h2>
+                <button onclick="UI.closeStats()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <!-- Body -->
+            <div class="flex-1 overflow-y-auto p-6 flex flex-col md:flex-row gap-8">
+                <!-- 좌측: 통계 차트 -->
+                <div class="flex-1 flex flex-col min-w-[300px]">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200 border-b border-gray-100 dark:border-gray-800 pb-2">당첨 횟수 통계</h3>
+                    <div class="relative flex-1 min-h-[300px] w-full bg-gray-50/50 dark:bg-gray-800/20 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                        <canvas id="statsChart"></canvas>
+                        <div id="empty-chart" class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm hidden">데이터가 없습니다.</div>
+                    </div>
+                </div>
+
+                <!-- 우측: 히스토리 타임라인 -->
+                <div class="w-full md:w-72 flex flex-col">
+                    <div class="flex justify-between items-end mb-4 border-b border-gray-100 dark:border-gray-800 pb-2">
+                        <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200">최근 히스토리</h3>
+                        <button onclick="App.clearHistory()" class="text-xs text-red-400 hover:text-red-600 transition"><i class="fa-solid fa-trash-can"></i> 기록 삭제</button>
+                    </div>
+                    <ul id="history-list" class="flex flex-col gap-3 overflow-y-auto max-h-[350px] pr-2">
+                        <!-- JS 렌더링 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결과 오버레이 (Full Screen 모달) -->
+    <div id="result-overlay" class="fixed inset-0 bg-gray-900/90 backdrop-blur-md z-[100] hidden flex-col items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        <canvas id="particle-canvas" class="absolute inset-0 pointer-events-none"></canvas>
+        
+        <div class="relative z-10 flex flex-col items-center w-full max-w-2xl">
+            <div id="rolling-icon" class="text-brand-400 text-5xl mb-6"><i class="fa-solid fa-arrows-rotate fa-spin"></i></div>
+            <h2 id="rolling-status" class="text-white/80 text-xl md:text-2xl font-medium mb-8 tracking-widest uppercase">대상을 스캔 중입니다...</h2>
+            <div id="winner-display" class="text-6xl md:text-8xl font-black text-white text-center min-h-[160px] flex items-center justify-center px-4 w-full break-keep" style="text-shadow: 0 10px 30px rgba(0,0,0,0.5);"></div>
+            <button id="close-result" class="mt-16 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full px-10 py-4 font-bold tracking-wider backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 hidden opacity-0 flex items-center gap-2 group">
+                <i class="fa-solid fa-check group-hover:scale-125 transition-transform duration-300"></i> 확인
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ====================================================================
+           1. 상태 및 상수 정의 (Local Storage 기반)
+        ==================================================================== */
+        const STORAGE_KEY = 'presenterPickerProState';
+        
+        // 색상 팔레트 정의
+        const COLOR_PALETTES = {
+            purple: { 50: '#f5f3ff', 100: '#ede9fe', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 900: '#4c1d95', glow: 'rgba(139, 92, 246, 0.4)' },
+            blue:   { 50: '#eff6ff', 100: '#dbeafe', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a', glow: 'rgba(59, 130, 246, 0.4)' },
+            rose:   { 50: '#fff1f2', 100: '#ffe4e6', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 900: '#881337', glow: 'rgba(244, 63, 94, 0.4)' },
+            emerald:{ 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669', 900: '#064e3b', glow: 'rgba(16, 185, 129, 0.4)' },
+            amber:  { 50: '#fffbeb', 100: '#fef3c7', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 900: '#78350f', glow: 'rgba(245, 158, 11, 0.4)' }
+        };
+
+        const DEFAULT_STATE = {
+            participants: [], // { id, name, isExcluded }
+            history: [], // { id, name, date }
+            settings: {
+                theme: 'light', // light, dark
+                colorMode: 'purple',
+                pattern: 'dots',
+                font: 'font-noto',
+                speed: 1,
+                sound: true,
+                excludeMode: false
+            }
+        };
+
+        // App 전역 객체
+        const App = {
+            state: null,
+            chartInstance: null,
+            audioCtx: null,
+            isDrawing: false,
+            draggedItemIndex: null,
+
+            /* --- 데이터 관리 --- */
+            init() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                this.state = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+                
+                // 이전 버전 호환성 체크 (문자열 배열을 객체 배열로)
+                if (this.state.participants.length > 0 && typeof this.state.participants[0] === 'string') {
+                    this.state.participants = this.state.participants.map(name => ({ id: Date.now()+Math.random(), name, isExcluded: false }));
+                }
+
+                // UI 스켈레톤 지연 로딩 연출 (고급감)
+                UI.renderSkeleton();
+                setTimeout(() => {
+                    this.applySettings();
+                    UI.initDOM();
+                    UI.renderParticipants();
+                }, 400); // 0.4초 딜레이
+            },
+
+            save() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+            },
+
+            /* --- 설정 관련 --- */
+            applySettings() {
+                const s = this.state.settings;
+                
+                // 테마 (Dark/Light)
+                if (s.theme === 'dark') document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
+
+                // 색상 적용
+                this.updateColor(s.colorMode, false);
+
+                // 폰트 및 패턴 적용
+                document.body.className = `min-h-screen flex items-center justify-center p-4 sm:p-8 text-gray-800 dark:text-gray-100 transition-colors duration-300 ${s.font} pattern-${s.pattern}`;
+                
+                // 폼 요소 상태 동기화
+                document.getElementById('exclude-mode-toggle').checked = s.excludeMode;
+                document.getElementById('font-select').value = s.font;
+                document.getElementById('bg-pattern-select').value = s.pattern;
+                document.getElementById('speed-slider').value = s.speed;
+                document.getElementById('speed-label').textContent = s.speed + 'x';
+                document.getElementById('sound-toggle').checked = s.sound;
+                
+                // 버튼 스타일 링(ring) 초기화 후 선택
+                UI.highlightColorButton(s.colorMode);
+            },
+
+            updateSettings(key, value) {
+                this.state.settings[key] = value;
+                this.save();
+                this.applySettings();
+                if(key !== 'speed') AudioSys.playClick();
+            },
+
+            updateColor(colorKey, playSound = true) {
+                const palette = COLOR_PALETTES[colorKey];
+                const root = document.documentElement;
+                root.style.setProperty('--brand-50', palette[50]);
+                root.style.setProperty('--brand-100', palette[100]);
+                root.style.setProperty('--brand-400', palette[400]);
+                root.style.setProperty('--brand-500', palette[500]);
+                root.style.setProperty('--brand-600', palette[600]);
+                root.style.setProperty('--brand-900', palette[900]);
+                root.style.setProperty('--brand-glow', palette.glow);
+                
+                if(playSound) {
+                    this.state.settings.colorMode = colorKey;
+                    this.save();
+                    UI.highlightColorButton(colorKey);
+                    AudioSys.playClick();
+                }
+            },
+
+            factoryReset() {
+                if(confirm("모든 설정, 참가자 목록, 히스토리가 초기화됩니다. 계속하시겠습니까?")) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            },
+
+            /* --- 참가자 조작 --- */
+            addParticipant(name) {
+                if (!name) return;
+                const exists = this.state.participants.some(p => p.name === name);
+                if (exists) {
+                    UI.showToast(`'${name}' 님은 이미 등록되어 있습니다.`, 'error');
+                    AudioSys.playError();
+                    UI.shakeElement(document.getElementById('add-form'));
+                } else {
+                    this.state.participants.push({ id: Date.now(), name: name, isExcluded: false });
+                    this.save();
+                    UI.showToast(`'${name}' 님이 추가되었습니다.`, 'success');
+                    AudioSys.playClick();
+                    UI.renderParticipants();
+                }
+            },
+
+            removeParticipant(index) {
+                const removed = this.state.participants.splice(index, 1)[0];
+                this.save();
+                UI.showToast(`'${removed.name}' 님이 삭제되었습니다.`, 'info');
+                AudioSys.playClick();
+                UI.renderParticipants();
+            },
+
+            toggleExcludeStatus(index) {
+                this.state.participants[index].isExcluded = !this.state.participants[index].isExcluded;
+                this.save();
+                AudioSys.playClick();
+                UI.renderParticipants();
+            },
+
+            resetParticipants() {
+                if(this.state.participants.length > 0 && confirm("모든 참가자를 삭제하시겠습니까?")) {
+                    this.state.participants = [];
+                    this.save();
+                    UI.renderParticipants();
+                }
+            },
+
+            reorderParticipants(fromIndex, toIndex) {
+                const item = this.state.participants.splice(fromIndex, 1)[0];
+                this.state.participants.splice(toIndex, 0, item);
+                this.save();
+                UI.renderParticipants();
+            },
+
+            /* --- 히스토리 --- */
+            addHistory(name) {
+                this.state.history.unshift({
+                    id: Date.now(),
+                    name: name,
+                    date: new Date().toISOString()
+                });
+                if(this.state.history.length > 100) this.state.history.pop(); // 최대 100개 유지
+                this.save();
+            },
+
+            clearHistory() {
+                if(confirm("히스토리 및 통계 데이터를 삭제하시겠습니까?")) {
+                    this.state.history = [];
+                    this.save();
+                    UI.renderStatsModal(); // 차트 다시 그리기
+                }
+            },
+
+            /* --- 뽑기 로직 --- */
+            startDraw() {
+                const available = this.state.settings.excludeMode 
+                    ? this.state.participants.filter(p => !p.isExcluded)
+                    : this.state.participants;
+
+                if (available.length < 2) {
+                    UI.showToast("뽑기를 진행하려면 활성 참가자가 2명 이상이어야 합니다.", "error");
+                    AudioSys.playError();
+                    return;
+                }
+                
+                if (this.isDrawing) return;
+                this.isDrawing = true;
+
+                AudioSys.init();
+                AudioSys.playStart();
+
+                const speedMultiplier = 1 / this.state.settings.speed; // 속도가 높을수록 시간 단축
+                const maxRolls = Math.floor(40 * this.state.settings.speed); // 속도에 비례해 롤 횟수 조절
+
+                UI.showDrawModal();
+
+                let speed = 50 * speedMultiplier;
+                let rollCount = 0;
+                
+                const rollStep = () => {
+                    if (rollCount >= maxRolls) {
+                        const winner = available[Math.floor(Math.random() * available.length)];
+                        this.finishDraw(winner);
+                        return;
+                    }
+
+                    const randomName = available[Math.floor(Math.random() * available.length)].name;
+                    UI.updateDrawModal(randomName, rollCount / maxRolls);
+                    
+                    rollCount++;
+                    speed += (rollCount > (maxRolls/2)) ? (15 * speedMultiplier) : (2 * speedMultiplier);
+                    setTimeout(rollStep, speed);
+                };
+                
+                rollStep();
+            },
+
+            finishDraw(winner) {
+                // 기록 및 제외 처리
+                this.addHistory(winner.name);
+                if (this.state.settings.excludeMode) {
+                    const idx = this.state.participants.findIndex(p => p.id === winner.id);
+                    if(idx !== -1) this.state.participants[idx].isExcluded = true;
+                    this.save();
+                    UI.renderParticipants(); // 배경에서 갱신
+                }
+
+                UI.showWinner(winner.name);
+            }
+        };
+
+        /* ====================================================================
+           2. UI 및 렌더링 로직
+        ==================================================================== */
+        const UI = {
+            initDOM() {
+                // 제외 모드 토글
+                document.getElementById('exclude-mode-toggle').addEventListener('change', (e) => {
+                    App.updateSettings('excludeMode', e.target.checked);
+                    UI.renderParticipants();
+                });
+
+                // 폼 제출
+                document.getElementById('add-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('name-input');
+                    App.addParticipant(input.value.trim());
+                    input.value = '';
+                    input.focus();
+                });
+
+                // 뽑기 버튼
+                document.getElementById('draw-button').addEventListener('click', () => App.startDraw());
+                
+                // 결과창 닫기 버튼
+                document.getElementById('close-result').addEventListener('click', () => this.closeDrawModal());
+            },
+
+            renderSkeleton() {
+                const grid = document.getElementById('skeleton-container');
+                const listGrid = document.getElementById('participant-grid');
+                grid.innerHTML = '';
+                listGrid.classList.add('hidden');
+                document.getElementById('empty-state').classList.add('hidden');
+
+                for(let i=0; i<6; i++) {
+                    grid.innerHTML += `
+                        <div class="bg-white dark:bg-gray-800 p-3 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full skeleton"></div>
+                            <div class="h-4 w-20 skeleton rounded"></div>
+                        </div>`;
+                }
+            },
+
+            renderParticipants() {
+                const grid = document.getElementById('participant-grid');
+                const skeleton = document.getElementById('skeleton-container');
+                const emptyState = document.getElementById('empty-state');
+                const countBadge = document.getElementById('count-badge');
+                const drawBtn = document.getElementById('draw-button');
+                const isExcludeMode = App.state.settings.excludeMode;
+
+                skeleton.classList.add('hidden');
+                grid.innerHTML = '';
+
+                const pList = App.state.participants;
+                const activeCount = isExcludeMode ? pList.filter(p => !p.isExcluded).length : pList.length;
+
+                countBadge.innerHTML = `<i class="fa-solid fa-user"></i> 총 ${pList.length}명 <span class="text-xs opacity-70 ml-1">(${activeCount}명 대기)</span>`;
+
+                if (pList.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    grid.classList.add('hidden');
+                    drawBtn.disabled = true;
+                    drawBtn.classList.remove('animate-pulse-glow');
+                } else {
+                    emptyState.classList.add('hidden');
+                    grid.classList.remove('hidden');
+                    
+                    drawBtn.disabled = activeCount < 2;
+                    if (activeCount >= 2) drawBtn.classList.add('animate-pulse-glow');
+                    else drawBtn.classList.remove('animate-pulse-glow');
+
+                    pList.forEach((p, index) => {
+                        const card = document.createElement('div');
+                        const isInactive = isExcludeMode && p.isExcluded;
+                        
+                        card.className = `draggable-card bg-white dark:bg-gray-800 p-3 rounded-xl border ${isInactive ? 'border-dashed border-gray-300 dark:border-gray-600 opacity-60 grayscale' : 'border-gray-100 dark:border-gray-700'} shadow-sm flex justify-between items-center group hover:border-brand-300 dark:hover:border-brand-600 transition-all cursor-move`;
+                        card.setAttribute('draggable', 'true');
+                        card.dataset.index = index;
+
+                        // Drag & Drop Events
+                        card.addEventListener('dragstart', (e) => this.dragStart(e, index));
+                        card.addEventListener('dragover', this.dragOver);
+                        card.addEventListener('drop', (e) => this.drop(e, index));
+                        card.addEventListener('dragenter', this.dragEnter);
+                        card.addEventListener('dragleave', this.dragLeave);
+                        card.addEventListener('dragend', this.dragEnd);
+
+                        card.innerHTML = `
+                            <div class="flex items-center gap-3 overflow-hidden pointer-events-none">
+                                <i class="fa-solid fa-grip-vertical text-gray-300 dark:text-gray-600 px-1 cursor-grab"></i>
+                                <div class="w-8 h-8 rounded-full ${isInactive ? 'bg-gray-200 dark:bg-gray-700 text-gray-500' : 'bg-brand-50 dark:bg-brand-900/50 text-brand-600 dark:text-brand-300'} flex items-center justify-center font-bold text-sm shrink-0">
+                                    ${p.name.charAt(0)}
+                                </div>
+                                <span class="font-semibold ${isInactive ? 'text-gray-400 line-through' : 'text-gray-700 dark:text-gray-200'} truncate" title="${p.name}">${p.name}</span>
+                            </div>
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                ${isExcludeMode ? `
+                                    <button onclick="App.toggleExcludeStatus(${index})" class="text-gray-400 hover:text-brand-500 p-1.5 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-900/20" title="${isInactive ? '포함하기' : '제외하기'}">
+                                        <i class="fa-solid ${isInactive ? 'fa-rotate-left' : 'fa-ban'}"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="App.removeParticipant(${index})" class="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20" title="삭제">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+            },
+
+            /* --- Drag & Drop --- */
+            dragStart(e, index) {
+                App.draggedItemIndex = index;
+                e.target.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/html', e.target.innerHTML);
+            },
+            dragOver(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                return false;
+            },
+            dragEnter(e) {
+                e.preventDefault();
+                const card = e.target.closest('.draggable-card');
+                if (card && !card.classList.contains('dragging')) {
+                    card.classList.add('border-brand-500', 'scale-[1.02]');
+                }
+            },
+            dragLeave(e) {
+                const card = e.target.closest('.draggable-card');
+                if (card) {
+                    card.classList.remove('border-brand-500', 'scale-[1.02]');
+                }
+            },
+            drop(e, targetIndex) {
+                e.stopPropagation();
+                const card = e.target.closest('.draggable-card');
+                if (card) card.classList.remove('border-brand-500', 'scale-[1.02]');
+                
+                if (App.draggedItemIndex !== null && App.draggedItemIndex !== targetIndex) {
+                    App.reorderParticipants(App.draggedItemIndex, targetIndex);
+                }
+                return false;
+            },
+            dragEnd(e) {
+                e.target.classList.remove('dragging');
+                App.draggedItemIndex = null;
+                document.querySelectorAll('.draggable-card').forEach(c => c.classList.remove('border-brand-500', 'scale-[1.02]'));
+            },
+
+            /* --- 토스트 알림 --- */
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                let icon = type === 'error' ? 'fa-exclamation-circle text-red-500' : 
+                          (type === 'info' ? 'fa-info-circle text-blue-500' : 'fa-check-circle text-green-500');
+                let border = type === 'error' ? 'border-red-500' : (type === 'info' ? 'border-blue-500' : 'border-green-500');
+
+                toast.className = `bg-white dark:bg-gray-800 border-l-4 ${border} shadow-lg rounded-r-lg p-4 flex items-center gap-3 animate-slide-in-right text-sm font-medium text-gray-700 dark:text-gray-200`;
+                toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i> <span>${message}</span>`;
+                
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.replace('animate-slide-in-right', 'animate-slide-out-right');
+                    setTimeout(() => toast.remove(), 400);
+                }, 3000);
+            },
+
+            shakeElement(el) {
+                el.classList.add('translate-x-1', 'text-red-500');
+                setTimeout(() => el.classList.remove('translate-x-1', 'text-red-500'), 200);
+            },
+
+            /* --- 사이드바 (설정) --- */
+            toggleSettings() {
+                const panel = document.getElementById('settings-panel');
+                const backdrop = document.getElementById('settings-backdrop');
+                
+                if (panel.classList.contains('translate-x-full')) {
+                    panel.classList.remove('translate-x-full');
+                    backdrop.classList.remove('hidden');
+                    requestAnimationFrame(() => backdrop.classList.remove('opacity-0'));
+                } else {
+                    panel.classList.add('translate-x-full');
+                    backdrop.classList.add('opacity-0');
+                    setTimeout(() => backdrop.classList.add('hidden'), 300);
+                }
+            },
+
+            highlightColorButton(colorKey) {
+                // 부모의 모든 자식 버튼에서 링 효과 제거
+                const btns = document.querySelectorAll('button[onclick^="App.updateColor"]');
+                btns.forEach(btn => btn.classList.replace('ring-2', 'ring-0'));
+                // 클릭된 버튼 링 추가
+                const target = document.querySelector(`button[onclick="App.updateColor('${colorKey}')"]`);
+                if(target) target.classList.replace('ring-0', 'ring-2');
+            },
+
+            /* --- 뽑기 모달 UI --- */
+            showDrawModal() {
+                const overlay = document.getElementById('result-overlay');
+                document.getElementById('rolling-icon').innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin"></i>';
+                document.getElementById('rolling-status').textContent = "운명을 결정하는 중입니다...";
+                document.getElementById('winner-display').textContent = "";
+                document.getElementById('close-result').classList.add('hidden', 'opacity-0');
+                
+                overlay.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    overlay.classList.remove('opacity-0');
+                    overlay.classList.add('opacity-100', 'flex');
+                });
+            },
+
+            updateDrawModal(name, progress) {
+                const display = document.getElementById('winner-display');
+                display.textContent = name;
+                display.style.transform = `scale(${1 + Math.random() * 0.05})`;
+                AudioSys.playTick(progress);
+            },
+
+            showWinner(name) {
+                document.getElementById('rolling-icon').innerHTML = '<i class="fa-solid fa-crown text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]"></i>';
+                document.getElementById('rolling-status').textContent = "축하합니다! 오늘의 발표자는";
+                
+                const display = document.getElementById('winner-display');
+                display.innerHTML = `<span class="text-gradient">${name}</span>`;
+                display.classList.add('animate-pop-in');
+                
+                AudioSys.playTada();
+                Particles.trigger();
+                
+                setTimeout(() => {
+                    const btn = document.getElementById('close-result');
+                    btn.classList.remove('hidden');
+                    btn.classList.add('animate-pop-in');
+                    btn.style.opacity = 1;
+                    App.isDrawing = false;
+                }, 1000);
+            },
+
+            closeDrawModal() {
+                AudioSys.playClick();
+                const overlay = document.getElementById('result-overlay');
+                overlay.classList.remove('opacity-100');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    document.getElementById('winner-display').classList.remove('animate-pop-in');
+                    Particles.clear();
+                }, 300);
+            },
+
+            /* --- 통계 대시보드 --- */
+            openStats() {
+                AudioSys.playClick();
+                this.renderStatsModal();
+                const modal = document.getElementById('stats-modal');
+                const content = document.getElementById('stats-modal-content');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    content.classList.remove('scale-95');
+                });
+            },
+
+            closeStats() {
+                AudioSys.playClick();
+                const modal = document.getElementById('stats-modal');
+                const content = document.getElementById('stats-modal-content');
+                modal.classList.add('opacity-0');
+                content.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 300);
+            },
+
+            renderStatsModal() {
+                const history = App.state.history;
+                
+                // 1. 리스트 렌더링
+                const ul = document.getElementById('history-list');
+                ul.innerHTML = '';
+                if(history.length === 0) {
+                    ul.innerHTML = '<li class="text-gray-400 text-sm text-center py-4">기록이 없습니다.</li>';
+                } else {
+                    history.forEach((h, i) => {
+                        const dateStr = new Date(h.date).toLocaleTimeString('ko-KR', { hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                        ul.innerHTML += `
+                            <li class="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-100 dark:border-gray-700 text-sm flex justify-between items-center animate-fade-in" style="animation-delay: ${i*0.05}s">
+                                <span class="font-bold text-brand-600 dark:text-brand-400">${h.name}</span>
+                                <span class="text-xs text-gray-400">${dateStr}</span>
+                            </li>
+                        `;
+                    });
+                }
+
+                // 2. 데이터 집계 (이름별 횟수)
+                const counts = {};
+                history.forEach(h => {
+                    counts[h.name] = (counts[h.name] || 0) + 1;
+                });
+                
+                // 정렬 (횟수 내림차순)
+                const sortedData = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+                const labels = sortedData.map(item => item[0]);
+                const data = sortedData.map(item => item[1]);
+
+                // 3. Chart.js 렌더링
+                const ctx = document.getElementById('statsChart').getContext('2d');
+                const emptyMsg = document.getElementById('empty-chart');
+                
+                if(labels.length === 0) {
+                    emptyMsg.classList.remove('hidden');
+                    if(App.chartInstance) {
+                        App.chartInstance.destroy();
+                        App.chartInstance = null;
+                    }
+                    return;
+                }
+                
+                emptyMsg.classList.add('hidden');
+                
+                const isDark = document.documentElement.classList.contains('dark');
+                const textColor = isDark ? '#e5e7eb' : '#374151';
+                const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)';
+                const brandColor = getComputedStyle(document.documentElement).getPropertyValue('--brand-500').trim();
+
+                if (App.chartInstance) {
+                    App.chartInstance.destroy();
+                }
+
+                App.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '당첨 횟수',
+                            data: data,
+                            backgroundColor: brandColor,
+                            borderRadius: 6,
+                            maxBarThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: isDark ? '#1f2937' : '#ffffff',
+                                titleColor: isDark ? '#ffffff' : '#000000',
+                                bodyColor: isDark ? '#ffffff' : '#000000',
+                                borderColor: gridColor,
+                                borderWidth: 1
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+                            x: { ticks: { color: textColor }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        };
+
+        /* ====================================================================
+           3. 오디오 시스템 (Web Audio API)
+        ==================================================================== */
+        const AudioSys = {
+            ctx: null,
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            play(oscType, freqStart, freqEnd, duration, volStart=0.1) {
+                if (!App.state.settings.sound) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = oscType;
+                osc.frequency.setValueAtTime(freqStart, this.ctx.currentTime);
+                if(freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, this.ctx.currentTime + duration);
+                
+                gain.gain.setValueAtTime(volStart, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            playClick() { this.play('sine', 600, 100, 0.05); },
+            playError() { this.play('sawtooth', 150, 100, 0.2); },
+            playStart() {
+                if(!App.state.settings.sound) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(600, this.ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.3);
+            },
+            playTick(progress) { this.play('triangle', 400 + (progress * 600), (400 + (progress * 600))/2, 0.05, 0.05); },
+            playTada() {
+                if (!App.state.settings.sound) return;
+                this.init();
+                [ { f: 523.25, t: 0 }, { f: 659.25, t: 0 }, { f: 783.99, t: 0 }, { f: 1046.50, t: 0.1 }, { f: 1318.51, t: 0.2 } ].forEach(note => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = note.f;
+                    gain.gain.setValueAtTime(0, this.ctx.currentTime + note.t);
+                    gain.gain.linearRampToValueAtTime(0.2, this.ctx.currentTime + note.t + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + note.t + 2.0);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + note.t);
+                    osc.stop(this.ctx.currentTime + note.t + 2.0);
+                });
+            }
+        };
+
+        /* ====================================================================
+           4. 파티클 애니메이션
+        ==================================================================== */
+        const Particles = {
+            canvas: null, ctx: null, list: [], animId: null,
+            init() {
+                this.canvas = document.getElementById('particle-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                window.addEventListener('resize', () => this.resize());
+            },
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+            trigger() {
+                if(!this.canvas) this.init();
+                this.resize();
+                this.list = [];
+                const colors = ['#f43f5e', '#ec4899', '#d946ef', '#a855f7', '#3b82f6', '#10b981', '#fbbf24'];
+                
+                const create = (x, y, count, isBottom=false) => {
+                    for(let i=0; i<count; i++) {
+                        this.list.push({
+                            x, y,
+                            vx: (Math.random() - 0.5) * (isBottom ? 20 : 35),
+                            vy: (Math.random() - (isBottom ? 1 : 0.5)) * 35 - 5,
+                            size: Math.random() * 6 + 4,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            rot: Math.random() * 360,
+                            rotSpeed: (Math.random() - 0.5) * 15,
+                            shape: Math.random() > 0.5 ? 'circle' : 'rect',
+                            life: 1, decay: Math.random() * 0.015 + 0.005
+                        });
+                    }
+                };
+                
+                create(this.canvas.width/2, this.canvas.height/2 + 50, 150);
+                create(this.canvas.width*0.2, this.canvas.height, 100, true);
+                create(this.canvas.width*0.8, this.canvas.height, 100, true);
+                
+                this.animate();
+            },
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                let active = false;
+                this.list.forEach(p => {
+                    if (p.life > 0) {
+                        active = true;
+                        p.x += p.vx; p.y += p.vy;
+                        p.vy += 0.6; p.vx *= 0.95; p.vy *= 0.95;
+                        p.rot += p.rotSpeed; p.life -= p.decay;
+                        
+                        this.ctx.save();
+                        this.ctx.globalAlpha = Math.max(0, p.life);
+                        this.ctx.translate(p.x, p.y);
+                        this.ctx.rotate(p.rot * Math.PI / 180);
+                        this.ctx.fillStyle = p.color;
+                        if (p.shape === 'circle') {
+                            this.ctx.beginPath(); this.ctx.arc(0, 0, p.size/2, 0, Math.PI*2); this.ctx.fill();
+                        } else this.ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                        this.ctx.restore();
+                    }
+                });
+                if (active) this.animId = requestAnimationFrame(() => this.animate());
+                else { this.list = []; cancelAnimationFrame(this.animId); }
+            },
+            clear() {
+                if(this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.list = [];
+                cancelAnimationFrame(this.animId);
+            }
+        };
+
+        // 앱 초기화 실행
+        document.addEventListener('DOMContentLoaded', () => App.init());
+
+    </script>
+</body>
+</html>
